@@ -1,0 +1,87 @@
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+// Game settings
+const gravity = 0.5;
+const groundY = canvas.height - 50;
+
+// Character templates
+class Player {
+  constructor(x, y, color, controls) {
+    this.x = x;
+    this.y = y;
+    this.width = 30;
+    this.height = 50;
+    this.color = color;
+    this.speed = 3;
+    this.vy = 0;
+    this.onGround = false;
+    this.controls = controls;
+  }
+
+  draw() {
+    ctx.fillStyle = this.color;
+    ctx.fillRect(this.x, this.y, this.width, this.height);
+  }
+
+  update(keys) {
+    // Horizontal movement
+    if (keys[this.controls.left]) this.x -= this.speed;
+    if (keys[this.controls.right]) this.x += this.speed;
+
+    // Jump
+    if (keys[this.controls.jump] && this.onGround) {
+      this.vy = -10;
+      this.onGround = false;
+    }
+
+    // Apply gravity
+    this.vy += gravity;
+    this.y += this.vy;
+
+    // Collision with ground
+    if (this.y + this.height >= groundY) {
+      this.y = groundY - this.height;
+      this.vy = 0;
+      this.onGround = true;
+    }
+  }
+}
+
+// Player controls
+const keys = {};
+document.addEventListener("keydown", (e) => (keys[e.code] = true));
+document.addEventListener("keyup", (e) => (keys[e.code] = false));
+
+// Create players
+const fireboy = new Player(100, groundY - 50, "red", {
+  left: "ArrowLeft",
+  right: "ArrowRight",
+  jump: "ArrowUp",
+});
+
+const watergirl = new Player(200, groundY - 50, "blue", {
+  left: "KeyA",
+  right: "KeyD",
+  jump: "KeyW",
+});
+
+// Game loop
+function gameLoop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Draw ground
+  ctx.fillStyle = "#444";
+  ctx.fillRect(0, groundY, canvas.width, 50);
+
+  // Update & draw characters
+  fireboy.update(keys);
+  watergirl.update(keys);
+
+  fireboy.draw();
+  watergirl.draw();
+
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
